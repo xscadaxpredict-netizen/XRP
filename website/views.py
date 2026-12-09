@@ -892,6 +892,7 @@ def assign_advances(request):
             from .models import AdvanceAdjustment
             AdvanceAdjustment.objects.filter(
                 id__in=selected_credit_note_ids,
+                adjustment_type='credit_note',
                 is_used=False
             ).update(
                 is_used=True,
@@ -1101,6 +1102,7 @@ def assign_advances(request):
         if leader_user:
             available_credit_notes = list(AdvanceAdjustment.objects.filter(
                 user=leader_user,
+                adjustment_type='credit_note',
                 is_used=False
             ).order_by("-created_at"))
     
@@ -1467,6 +1469,7 @@ def view_assigned_groups(request):
             from .models import AdvanceAdjustment
             available_credit_notes = list(AdvanceAdjustment.objects.filter(
                 user=group.leader, 
+                adjustment_type='credit_note',
                 is_used=False
             ).order_by("-created_at"))
 
@@ -2155,6 +2158,7 @@ def update_group_balance(request, group_id):
         from .models import AdvanceAdjustment
         AdvanceAdjustment.objects.filter(
             id__in=selected_credit_note_ids,
+            adjustment_type='credit_note',
             is_used=False
         ).update(
             is_used=True,
@@ -6179,7 +6183,8 @@ def add_adjustment(request):
                     amount=amount,
                     adjustment_type=adjustment_type,
                     remarks=remarks,
-                    created_by=request.user
+                    created_by=request.user,
+                    is_used=(adjustment_type != 'credit_note')
                 )
                 added_count += 1
         else:
@@ -6203,7 +6208,8 @@ def add_adjustment(request):
                             amount=amount,
                             adjustment_type=adjustment_type,
                             remarks=remarks,
-                            created_by=request.user
+                            created_by=request.user,
+                            is_used=(adjustment_type != 'credit_note')
                         )
                         added_count += 1
                         
